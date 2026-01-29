@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UbiNews | Inteligência Diária</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Roboto', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        reading: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            gold: "#c39364",
+                            dark: "#1a1a1a",
+                            light: "#f4f4f5"
+                        }
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                        'card-hover': '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .goog-te-banner-frame { display: none !important; }
+        body { top: 0px !important; }
+        .goog-te-gadget span { display: none !important; }
+        .goog-te-gadget { font-size: 0 !important; color: transparent !important; }
+        .goog-te-combo { opacity: 0; height: 0; width: 0; overflow: hidden; position: absolute; pointer-events: none; }
+        #google_translate_element_header { opacity: 0; width: 1px; height: 1px; overflow: hidden; position: absolute; z-index: -1; pointer-events: none; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #c39364; border-radius: 3px; }
+        .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .flag-icon { width: 20px; height: 14px; display: inline-block; background-size: cover; border-radius: 2px; border: 1px solid #ddd; vertical-align: middle; }
+        .ad-placeholder { background-color: #f1f5f9; border: 2px dashed #cbd5e1; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 0.875rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; position: relative; overflow: hidden; }
+        .ad-placeholder::after { content: "Espaço Publicitário"; }
+        .ad-placeholder::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent); transform: skewX(-20deg) translateX(-150%); animation: shimmer 2s infinite; }
+        @keyframes shimmer { 100% { transform: skewX(-20deg) translateX(150%); } }
+
+        /* --- SUAVIZAÇÃO DE ÍCONES (NOVO) --- */
+        .fas, .far, .fab, .fa {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            opacity: 0.75; /* Reduz a intensidade do preto/cor */
+            transition: opacity 0.2s ease;
+        }
+        /* Ao passar o mouse no elemento pai, restaura a opacidade */
+        button:hover .fas, a:hover .fas, .group:hover .fas {
+            opacity: 1;
+        }
+
+        /* --- ESTILOS DO PAYWALL --- */
+        #paywall-overlay {
+            background: linear-gradient(to top, rgba(255,255,255,1) 40%, rgba(255,255,255,0.95) 80%, rgba(255,255,255,0.4) 100%);
+            display: none; /* Controlado via JS */
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding-top: 4rem;
+            text-align: center;
+            z-index: 100;
+            backdrop-filter: blur(2px);
+        }
+        
+        .locked-content {
+            filter: blur(8px);
+            pointer-events: none;
+            user-select: none;
+            opacity: 0.5;
+            overflow: hidden;
+            height: 100vh; /* Trava a altura para não rolar o fundo */
+        }
+    </style>
+</head>
+<body class="bg-[#fcfcfc] text-slate-800 antialiased font-sans selection:bg-brand-gold selection:text-white">
+
+    <header class="fixed top-0 w-full z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all duration-300" id="main-header">
+        <div class="max-w-[1600px] mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleMobileMenu()" class="lg:hidden text-slate-600 hover:text-brand-gold">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div class="flex items-center gap-2 group cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <img src="https://yt3.googleusercontent.com/ytc/AIdro_lHPfbyFhxIP0ptIdo8mkYx1E5rjl9u_S6OaTQpwzdWfAQ=s900-c-k-c0x00ffffff-no-rj" alt="Logo UbiNews" class="h-9 w-9 rounded object-cover shadow-sm group-hover:opacity-80 transition-opacity">
+                    <div class="flex flex-col">
+                        <span class="font-serif font-medium text-xl leading-none tracking-tight text-slate-700">Ubi<span class="text-brand-gold">News</span></span>
+                        <span class="text-[0.6rem] uppercase tracking-[0.2em] text-slate-400 font-bold">Inteligência Diária</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hidden md:flex flex-1 max-w-md mx-8 relative">
+                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="searchInput" placeholder="Buscar por tema, país ou palavra-chave..." 
+                       class="w-full pl-10 pr-4 py-2 bg-slate-100 border-none rounded-full text-sm focus:ring-2 focus:ring-brand-gold/50 focus:bg-white transition-all outline-none">
+            </div>
+
+            <div class="flex items-center gap-3 relative">
+                 <div id="google_translate_element_header"></div>
+                <div class="h-8 w-8 rounded-full bg-slate-200 overflow-hidden border border-slate-300 cursor-pointer">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=UbiUser" alt="User">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex pt-16 min-h-screen max-w-[1600px] mx-auto">
+        
+        <aside class="hidden lg:block w-72 fixed h-[calc(100vh-64px)] overflow-y-auto border-r border-slate-200 bg-white p-6 z-30">
+            <h3 class="font-serif font-bold text-lg mb-6 flex items-center gap-2">
+                <i class="fas fa-filter text-brand-gold text-sm"></i> Filtros
+            </h3>
+
+            <div class="mb-8" id="dateFilterSection">
+                <h4 class="text-xs font-bold uppercase text-slate-400 tracking-widest mb-3">Data de Publicação</h4>
+                <input type="date" id="dateInputDesktop" onchange="toggleDateFilter(this.value)" class="w-full p-2 bg-slate-50 border border-slate-200 rounded text-sm text-slate-600 focus:outline-none focus:border-brand-gold transition-colors date-filter-input">
+            </div>
+
+            <div class="mb-8">
+                <h4 class="text-xs font-bold uppercase text-slate-400 tracking-widest mb-3">Região</h4>
+                <div class="space-y-1" id="regionFilters"></div>
+            </div>
+
+            <div class="mb-8">
+                <h4 class="text-xs font-bold uppercase text-slate-400 tracking-widest mb-3">Tema</h4>
+                <div class="space-y-1" id="themeFilters"></div>
+            </div>
+
+            <div class="mb-8">
+                <h4 class="text-xs font-bold uppercase text-slate-400 tracking-widest mb-3">Tags Populares</h4>
+                <div class="flex flex-wrap gap-2" id="tagFilters"></div>
+            </div>
+            
+            <button onclick="clearFilters()" class="w-full py-2 text-xs font-bold text-slate-400 hover:text-red-500 transition-colors border-t border-slate-100 mt-4">
+                Limpar Filtros
+            </button>
+
+            <div class="mt-8 pt-8 border-t border-slate-100">
+                <div class="ad-placeholder w-full h-64 rounded-lg"></div>
+                <p class="text-[10px] text-center text-slate-400 mt-2 uppercase tracking-wide">Publicidade</p>
+            </div>
+        </aside>
+
+        <div id="mobileMenu" class="fixed inset-0 z-50 bg-white transform -translate-x-full transition-transform duration-300 lg:hidden overflow-y-auto">
+            <div class="p-4 border-b flex justify-between items-center">
+                <span class="font-serif font-bold text-xl">Filtros</span>
+                <button onclick="toggleMobileMenu()"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6">
+                <div id="mobileFiltersTarget"></div>
+            </div>
+        </div>
+
+        <main class="flex-1 lg:ml-72 p-4 md:p-8 bg-[#fcfcfc]">
+            
+            <div class="mb-8 flex flex-col md:flex-row justify-between items-end gap-4 border-b border-slate-200 pb-4">
+                <div>
+                    <span class="text-xs font-bold text-brand-gold uppercase tracking-widest mb-1 block" id="currentDateDisplay"></span>
+                    <h1 class="font-serif font-bold text-3xl md:text-4xl text-slate-900"></h1>
+                </div>
+                <div class="text-right">
+                    <span class="text-2xl font-bold text-slate-900" id="newsCount">0</span>
+                    <span class="text-sm text-slate-500">hoje</span>
+                </div>
+            </div>
+
+            <div id="editorialCard" class="mb-8 hidden cursor-pointer group" onclick="openEditorialModal()">
+                <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-xl border border-slate-700 p-8 shadow-lg hover:shadow-2xl transition-all relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-brand-gold/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-3 mb-4">
+                             <span class="px-3 py-1 bg-brand-gold text-white text-xs font-bold uppercase tracking-widest rounded-sm shadow-sm"><i class="fas fa-globe mr-2"></i>Editorial</span>
+                             <span class="text-slate-300 text-xs font-bold uppercase tracking-widest border-l border-slate-600 pl-3" id="editorialDate"></span>
+                        </div>
+                        <h2 class="font-serif font-bold text-3xl md:text-4xl text-white mb-4 leading-tight group-hover:text-brand-gold transition-colors">
+                            Panorama Global: Os Fatos que Marcam o Dia <span id="editorialDateTitle"></span>
+                        </h2>
+                        <div class="prose prose-invert max-w-none text-slate-300 mb-6 line-clamp-3">
+                            <p id="editorialPreview">Acesse a análise completa e integrada de todos os eventos geopolíticos, econômicos e sociais reportados nesta data.</p>
+                        </div>
+                        <div class="flex items-center text-brand-gold font-bold text-sm uppercase tracking-wider group-hover:translate-x-2 transition-transform">
+                            Ler Análise Completa <i class="fas fa-arrow-right ml-2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-8 w-full">
+                <div class="ad-placeholder w-full h-24 md:h-32 rounded-lg"></div>
+            </div>
+
+            <div id="feedGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+            </div>
+            
+            <div id="emptyState" class="hidden text-center py-20">
+                <div class="inline-block p-4 rounded-full bg-slate-100 mb-4"><i class="fas fa-search text-slate-400 text-2xl"></i></div>
+                <h3 class="text-lg font-bold text-slate-700">Nenhum resultado encontrado</h3>
+                <p class="text-slate-500">Tente ajustar os filtros ou sua busca.</p>
+                <button onclick="clearFilters()" class="mt-4 text-brand-gold font-bold hover:underline">Limpar filtros</button>
+            </div>
+        </main>
+    </div>
+
+    <div id="newsModal" class="fixed inset-0 z-[60] hidden bg-white overflow-y-auto animate-[fadeIn_0.3s_ease]">
+        <button onclick="closeNewsModal()" class="fixed top-6 right-6 z-[70] h-10 w-10 bg-white/20 backdrop-blur-md hover:bg-white text-white hover:text-black rounded-full flex items-center justify-center transition-all shadow-lg border border-white/30">
+            <i class="fas fa-times text-lg"></i>
+        </button>
+        
+        <div class="relative w-full h-[60vh] md:h-[70vh] group">
+            <img id="modalHeroImg" src="" class="w-full h-full object-cover" alt="Hero">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 w-full p-6 md:p-12 lg:p-20 max-w-5xl">
+                <div class="flex items-center gap-3 mb-4">
+                    <span id="modalCategory" class="px-3 py-1 bg-brand-gold text-white text-xs font-bold uppercase tracking-widest rounded-sm"></span>
+                    <span id="modalDate" class="text-white/80 text-xs font-medium uppercase tracking-wider border-l border-white/30 pl-3"></span>
+                </div>
+                <h1 id="modalTitle" class="text-3xl md:text-5xl lg:text-6xl font-serif font-bold text-white leading-tight mb-4 drop-shadow-lg"></h1>
+                <p id="modalSubtitle" class="text-lg md:text-xl text-white/90 font-light max-w-3xl leading-relaxed drop-shadow-md hidden md:block"></p>
+            </div>
+        </div>
+
+        <div id="paywall-overlay" class="absolute inset-0 top-[60vh] md:top-[70vh]">
+            <div class="max-w-md w-full mx-4 mt-12 p-8 bg-white rounded-2xl shadow-2xl border border-slate-100 transform transition-all hover:scale-[1.01]">
+                <div class="w-16 h-16 bg-brand-gold/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-lock text-brand-gold text-2xl"></i>
+                </div>
+                <h2 class="font-serif font-bold text-2xl mb-4 text-slate-900">Limite Gratuito Atingido</h2>
+                <p class="text-slate-600 mb-8 leading-relaxed text-sm">Você já acessou sua notícia gratuita de hoje. Para continuar acessando as análises aprofundadas e o dossiê completo, considere um de nossos planos.</p>
+                
+                <button class="w-full py-4 bg-slate-900 text-white font-bold rounded-lg hover:bg-brand-gold transition-all mb-4 shadow-lg uppercase text-sm tracking-wider">
+                    Assinar Agora
+                </button>
+                <button onclick="closeNewsModal()" class="text-xs font-bold text-slate-400 uppercase tracking-widest hover:text-brand-gold transition-colors">
+                    Voltar para o Feed
+                </button>
+            </div>
+        </div>
+        <div id="modalContentContainer" class="max-w-[1200px] mx-auto px-4 py-8 md:py-12 flex flex-col lg:flex-row gap-12">
+            <div class="lg:w-3/4">
+                <div class="sticky top-0 bg-white z-20 border-b border-slate-200 mb-8 pt-2">
+                    <div class="flex gap-6 overflow-x-auto pb-px no-scrollbar" id="modalTabs">
+                        <button class="tab-btn active text-sm font-bold uppercase tracking-wider py-3 border-b-2 border-brand-gold text-brand-gold" onclick="switchTab('tab-resumo')">Resumo & Texto</button>
+                        <button class="tab-btn text-sm font-bold uppercase tracking-wider py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800" onclick="switchTab('tab-prova')">O Tema na Prova</button>
+                        <button class="tab-btn text-sm font-bold uppercase tracking-wider py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800" onclick="switchTab('tab-analise')">Análise</button>
+                        <button class="tab-btn text-sm font-bold uppercase tracking-wider py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800" onclick="switchTab('tab-historico')">Histórico</button>
+                        <button class="tab-btn text-sm font-bold uppercase tracking-wider py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800" onclick="switchTab('tab-pontos')">Pontos Principais</button>
+                    </div>
+                </div>
+                <div id="tab-resumo" class="tab-content active">
+                    <div class="flex items-center justify-between mb-6 bg-slate-50 p-3 rounded-lg border border-slate-100">
+                        <span class="text-xs font-bold text-slate-500 uppercase">Idioma do Texto:</span>
+                        <div class="flex gap-2">
+                            <button onclick="translateContent('pt')" class="hover:bg-white p-1 rounded shadow-sm transition"><div class="flag-icon" style="background-image: url('https://flagcdn.com/w40/br.png')"></div></button>
+                            <button onclick="translateContent('en')" class="hover:bg-white p-1 rounded shadow-sm transition"><div class="flag-icon" style="background-image: url('https://flagcdn.com/w40/gb.png')"></div></button>
+                            <button onclick="translateContent('es')" class="hover:bg-white p-1 rounded shadow-sm transition"><div class="flag-icon" style="background-image: url('https://flagcdn.com/w40/es.png')"></div></button>
+                            <button onclick="translateContent('fr')" class="hover:bg-white p-1 rounded shadow-sm transition"><div class="flag-icon" style="background-image: url('https://flagcdn.com/w40/fr.png')"></div></button>
+                        </div>
+                    </div>
+                    <div class="prose prose-lg prose-slate max-w-none font-reading text-slate-700 leading-loose">
+                        <div class="mb-8 p-6 bg-[#fcfcfc] border-l-4 border-brand-gold rounded-r-lg italic text-slate-600 shadow-sm">
+                            <h3 class="text-brand-gold not-italic font-bold text-sm uppercase mb-2">Resumo Executivo</h3>
+                            <div id="modalSummary"></div>
+                        </div>
+                        <div class="mb-10 bg-slate-900 text-white rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-lg shadow-slate-900/20 transform transition-all hover:scale-[1.01]">
+                            <div>
+                                <h4 class="text-brand-gold font-bold uppercase tracking-widest text-xs mb-2"><i class="fas fa-graduation-cap mr-1"></i> Área de Treinamento</h4>
+                                <h3 class="font-serif font-bold text-2xl mb-1">Simulado Geral do Dia</h3>
+                                <p class="text-slate-400 text-sm max-w-lg leading-relaxed">Prepare-se com questões inéditas baseadas em <strong>todas as notícias</strong> do feed de hoje, abrangendo todos os tópicos.</p>
+                            </div>
+                            <button class="flex-shrink-0 px-8 py-4 bg-brand-gold hover:bg-white hover:text-brand-gold text-white font-bold text-sm uppercase tracking-wider rounded-lg transition-all shadow-md group">Começar Agora <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i></button>
+                        </div>
+                        <div id="modalFullText" class="mt-8 text-justify"></div>
+                    </div>
+                </div>
+                <div id="tab-prova" class="tab-content">
+                    <div class="bg-blue-50 border border-blue-100 rounded-xl p-8 mb-6">
+                        <h3 class="font-serif font-bold text-2xl text-blue-900 mb-4 flex items-center gap-2"><i class="fas fa-graduation-cap"></i> Incidência em Provas</h3>
+                        <div id="modalExamAnalysis" class="space-y-4 text-blue-800"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 border border-slate-200 rounded-lg">
+                            <span class="text-xs font-bold text-slate-400 uppercase">Disciplinas Correlatas</span>
+                            <div class="mt-2 flex flex-wrap gap-2" id="modalDisciplines"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="tab-analise" class="tab-content">
+                    <div class="flex items-start gap-4 mb-8">
+                        <div class="w-16 h-16 rounded-full bg-slate-200 overflow-hidden flex-shrink-0"><img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Professor" alt="Prof"></div>
+                        <div><h4 class="font-bold text-lg">Comentário do Especialista</h4><p class="text-slate-500 text-sm">Equipe UbiNews</p></div>
+                    </div>
+                    <div id="modalTeacherAnalysis" class="prose prose-slate max-w-none font-reading"></div>
+                </div>
+                <div id="tab-historico" class="tab-content">
+                    <div class="relative pl-8 border-l-2 border-slate-200 space-y-8" id="modalTimeline"></div>
+                    <div id="modalHistoricalText" class="mt-8 prose prose-slate"></div>
+                </div>
+                <div id="tab-pontos" class="tab-content">
+                    <div class="grid gap-4" id="modalKeyPoints"></div>
+                    <div class="mt-8"><h4 class="font-bold text-lg mb-4">Glossário</h4><div id="modalGlossary" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div></div>
+                </div>
+            </div>
+            <div class="lg:w-1/4 space-y-8">
+                <div class="bg-slate-50 rounded-xl p-6 border border-slate-200 shadow-sm sticky top-24">
+                    <h3 class="font-serif font-bold text-xl mb-4 text-brand-gold flex items-center gap-2"><i class="fas fa-map-signs"></i> Roadmap</h3>
+                    <div class="mb-6"><h4 class="text-xs font-bold uppercase text-slate-900 mb-2">Espectro Político</h4><div id="modalSpectrum" class="space-y-3"></div></div>
+                    <div><h4 class="text-xs font-bold uppercase text-slate-900 mb-2">Plano de Estudos</h4><a href="#" class="block bg-brand-dark text-white p-3 rounded-lg text-center text-sm font-bold hover:bg-slate-800 transition-colors"><i class="fas fa-play-circle mr-2"></i> Assistir Aula Relacionada</a><a href="#" class="block text-center text-xs text-slate-500 mt-2 hover:text-brand-gold">Ver Fascículo Ubique #42</a></div>
+                </div>
+                <div><h4 class="font-serif font-bold text-lg mb-4">Pessoas de Interesse</h4><div class="flex flex-wrap gap-2" id="modalPeople"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA & CONFIG ---
+        const REGIONS = [ "América do Sul", "América do Norte", "América Central e Caribe", "Europa", "Ásia e Oceania", "África", "Oriente Médio" ];
+        const THEMES = [ "Governança Global", "Economia e Comércio", "Segurança e Paz", "Meio Ambiente", "Energia", "Migrações", "Direitos Humanos", "Integração Regional", "Política Externa Brasileira" ];
+
+      // --- DADOS COMPLETOS (43 NOTÍCIAS) ---
+        let newsData = [
+            // Antigas (1-20)
+            { id: 1, dateIso: "2025-09-19", category: "Segurança Internacional", title: "Veto dos EUA à paz e crise em Gaza reacendem debate sobre Estado palestino na ONU", imageUrl: "https://agro.insper.edu.br/storage/mediaarticles/November2023/7Yo8rXlPxUAlrV3i0jxC.png", summary: "Pela sexta vez, os Estados Unidos votaram no Conselho de Segurança da ONU...", fullText: `Na Assembleia em Nova York...`, themes: "Segurança internacional e manutenção da paz", meta: "Fonte: RFI", region: "Oriente Médio", theme: "Segurança e Paz", tags: ["ONU", "Israel-Palestina", "EUA"], politicalView: { left: "Critica o veto...", right: "Apoia o veto..." } },
+            { id: 2, dateIso: "2025-09-16", category: "Comércio Internacional", title: "Acordo MERCOSUL-EFTA: Diversificação Estratégica", imageUrl: "https://www.infomoney.com.br/wp-content/uploads/2025/09/Captura-de-tela-2025-09-21-122234.png?quality=70", summary: "O acordo MERCOSUL-EFTA simboliza a busca do bloco...", fullText: `Os Estados Membros do MERCOSUL...`, themes: "Integração Regional", meta: "Fonte: MRE", region: "América do Sul", theme: "Economia e Comércio", tags: ["Mercosul", "EFTA", "Livre Comércio"], politicalView: { left: "Vê com cautela...", right: "Celebra a abertura..." } },
+            { id: 3, dateIso: "2025-12-07", category: "Direitos Humanos", title: "Refugiados Climáticos: Vácuo Jurídico", imageUrl: "https://ogimg.infoglobo.com.br/in/24114871-be3-961/FT1086A/85882766_TOPSHOTA-womancarries-her-child-as-she-crosses-a-wooden-bridge-in-the-refugee-camp-of-Mo.jpg", summary: "A crise no Chifre da África expõe a falta de proteção...", fullText: "O Alto Comissariado da ONU...", themes: "Direitos Humanos", meta: "Fonte: ONU", region: "África", theme: "Migrações", tags: ["Clima", "Refugiados", "ONU"], politicalView: { left: "Defende a criação...", right: "Prioriza a soberania..." } },
+            { id: 4, dateIso: "2025-12-02", category: "Energia", title: "Opep+ e a Geopolítica do Petróleo", imageUrl: "https://www.portalviu.com.br/wp-content/uploads/2016/12/Petr%C3%B3leo-mundial1.jpg", summary: "A extensão dos cortes de produção demonstra a autonomia...", fullText: "Em reunião ministerial...", themes: "Energia", meta: "Fonte: Bloomberg", region: "Oriente Médio", theme: "Energia", tags: ["Petróleo", "OPEP", "Arábia Saudita"], politicalView: { left: "Critica a dependência...", right: "Analisa sob a ótica..." } },
+            { id: 5, dateIso: "2025-12-06", category: "Política Externa", title: "Venezuela: 'Cautela Construtiva'", imageUrl: "https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2024/12/Trump_Maduro.jpg?w=1200&h=900&crop=1", summary: "A 'Cautela Construtiva' do Brasil busca manter canais...", fullText: "Após as eleições regionais...", themes: "América do Sul", meta: "Fonte: Folha", region: "América do Sul", theme: "Política Externa Brasileira", tags: ["Venezuela", "Itamaraty", "Eleições"], politicalView: { left: "Apoia a não-intervenção...", right: "Exige postura firme..." } },
+            { id: 7, dateIso: "2025-12-02", category: "Energia", title: "Opep+: Restrição de Oferta", imageUrl: "https://s2-oglobo.glbimg.com/jRZgyO0Ak8Kwl3denhfc_tizmuA=/0x262:1920x1583/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2024/T/3/kRvwHxSwuUdjHs9pU7gg/petroleo.jpg", summary: "A restrição de oferta reafirma o papel do Estado...", fullText: "Em reunião ministerial...", themes: "Energia", meta: "Fonte: FT", region: "Oriente Médio", theme: "Energia", tags: ["Realismo", "Economia"], politicalView: { left: "Vê a manobra...", right: "Interpreta como jogo..." } },
+            { id: 9, dateIso: "2025-12-11", category: "Tecnologia", title: "DREX e Soberania Monetária", imageUrl: "https://seucreditodigital.com.br/wp-content/uploads/2025/11/drex-045.jpg", summary: "O piloto do DREX reforça a soberania monetária estatal...", fullText: "O Banco Central do Brasil...", themes: "Economia", meta: "Fonte: Valor", region: "América do Sul", theme: "Economia e Comércio", tags: ["DREX", "Banco Central", "Digital"], politicalView: { left: "Apoia o DREX...", right: "Expressa preocupação..." } },
+            { id: 10, dateIso: "2025-12-03", category: "Meio Ambiente", title: "Tratado Global de Plásticos", imageUrl: "https://apublica.org/wp-content/uploads/2024/12/CAPA-Producao-x-poluicao-as-disputas-que-travam-um-tratado-global-sobre-plasticos.jpg", summary: "O INC-5 resultou em um 'regime híbrido'...", fullText: "A quinta e última rodada...", themes: "Meio Ambiente", meta: "Fonte: Guardian", region: "Ásia e Oceania", theme: "Meio Ambiente", tags: ["Poluição", "Tratado", "ONU"], politicalView: { left: "Considera o resultado...", right: "Defende que a inovação..." } },
+            { id: 11, dateIso: "2025-12-08", category: "Comércio", title: "Índia-EFTA: Novo Modelo", imageUrl: "https://external-preview.redd.it/india-four-nation-efta-set-to-sign-free-trade-agreement-to-v0-F2WN-NnjWHot3tw3BDsGWsOZ4b2p-fvXY8N-J4u_wLk.jpg?auto=webp&s=bf4f0289118934791546ca2f211b20ee2d7e519d", summary: "O acordo Índia-EFTA vincula acesso a mercado...", fullText: "A Índia e a EFTA finalizaram...", themes: "Comércio", meta: "Fonte: Hindu", region: "Ásia e Oceania", theme: "Economia e Comércio", tags: ["Índia", "EFTA", "Investimento"], politicalView: { left: "Elogia a exigência...", right: "Vê com ceticismo..." } },
+            { id: 12, dateIso: "2025-12-06", category: "Segurança", title: "Japão e Coreia do Sul: Radares", imageUrl: "https://external-preview.redd.it/japan-south-korea-near-agreement-on-defense-minister-visits-v0-NySwcXTyvejDvKdVWGXMxL02nS-0n4iEmLAk6lIrINo.jpeg?width=640&crop=smart&auto=webp&s=ff226cabb921e1a31a81e4b81acef1153b2018bd", summary: "A cooperação militar Tóquio-Seul...", fullText: "Japão e Coreia do Sul...", themes: "Segurança", meta: "Fonte: Kyodo", region: "Ásia e Oceania", theme: "Segurança e Paz", tags: ["Japão", "Coreia", "EUA"], politicalView: { left: "Teme que a militarização...", right: "Apoia fortemente..." } },
+            { id: 13, dateIso: "2025-12-10", category: "Economia", title: "Argentina e OCDE", imageUrl: "https://www.moneytimes.com.br/uploads/2023/12/argentina-javier-milei-ocde.webp", summary: "A busca da Argentina pela OCDE...", fullText: "Em um passo decisivo...", themes: "Economia", meta: "Fonte: Clarín", region: "América do Sul", theme: "Economia e Comércio", tags: ["Argentina", "OCDE", "Milei"], politicalView: { left: "Critica a adesão...", right: "Vê a entrada..." } },
+            { id: 14, dateIso: "2025-12-04", category: "Espaço", title: "Geopolítica Lunar: Bloco Chinês", imageUrl: "https://clickpetroleoegas.com.br/wp-content/uploads/2024/10/China-surpreende-o-mundo-com-criacao-de-tijolos-lunares-e-da-inicio-ao-ambicioso-plano-de-construir-a-primeira-base-permanente-na-Lua.jpg", summary: "A expansão da ILRS chinesa...", fullText: "A China formalizou...", themes: "Geopolítica", meta: "Fonte: SpaceNews", region: "Ásia e Oceania", theme: "Governança Global", tags: ["China", "Espaço", "Lua"], politicalView: { left: "Defende que o espaço...", right: "Enxerga a corrida..." } },
+            { id: 15, dateIso: "2025-12-07", category: "África", title: "Sahel: Ruptura Monetária", imageUrl: "https://assets.brasildefato.com.br/2025/02/image_processing20250130-804602-f16tm0.webp", summary: "A saída do Franco CFA pela Aliança...", fullText: "Os ministros de finanças...", themes: "África", meta: "Fonte: Jeune Afrique", region: "África", theme: "Economia e Comércio", tags: ["Sahel", "Moeda", "Colonialismo"], politicalView: { left: "Celebra o fim...", right: "Alerta para os riscos..." } },
+            { id: 16, dateIso: "2025-12-05", category: "Saúde", title: "Impasse na OMS", imageUrl: "https://i0.wp.com/nuevodiario-assets.s3.us-east-2.amazonaws.com/wp-content/uploads/2025/08/Sede-OMS-002.jpg?fit=1200%2C811&quality=100&ssl=1", summary: "O bloqueio do Tratado Pandêmico...", fullText: "A rodada final...", themes: "Saúde", meta: "Fonte: Reuters", region: "Europa", theme: "Governança Global", tags: ["OMS", "Pandemia", "Norte-Sul"], politicalView: { left: "Saúde é direito humano...", right: "A proteção à propriedade..." } },
+            { id: 17, dateIso: "2025-12-09", category: "Segurança", title: "Irã e o TNP", imageUrl: "https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2025/01/2025-01-31T182422Z_1_LYNXNPEL0U0SL_RTROPTP_4_IRAN-NUCLEAR-E3.jpg?w=1024", summary: "A expansão nuclear do Irã...", fullText: "O Diretor-Geral...", themes: "Segurança", meta: "Fonte: Le Monde", region: "Oriente Médio", theme: "Segurança e Paz", tags: ["Irã", "Nuclear", "AIEA"], politicalView: { left: "Critica o isolamento...", right: "Vê o Irã como ameaça..." } },
+            { id: 18, dateIso: "2025-12-03", category: "Comércio", title: "EUA-UE: Friendshoring", imageUrl: "https://www.infomoney.com.br/wp-content/uploads/2025/07/2025-07-01T091249Z_881576995_RC2KDFAKV9WX_RTRMADP_3_USA-TRUMP-TARIFFS-EU-NEGOTIATION.jpg?quality=50&strip=all", summary: "A trégua tarifária EUA-UE...", fullText: "Estados Unidos e União Europeia...", themes: "Comércio", meta: "Fonte: Politico", region: "América do Norte", theme: "Economia e Comércio", tags: ["EUA", "UE", "Aço"], politicalView: { left: "Apoia a taxação...", right: "Defende o protecionismo..." } },
+            { id: 19, dateIso: "2025-12-11", category: "Haiti", title: "Crise da Missão MSS", imageUrl: "https://www.defesanet.com.br/wp-content/uploads/2025/10/2025-FYI-10-08-22-Defesanet-Skybot.jpg", summary: "A insolvência da missão no Haiti...", fullText: "A Missão Multinacional...", themes: "Segurança", meta: "Fonte: Miami Herald", region: "América Central e Caribe", theme: "Segurança e Paz", tags: ["Haiti", "ONU", "Intervenção"], politicalView: { left: "Cética quanto a intervenções...", right: "Defende a intervenção..." } },
+            { id: 20, dateIso: "2025-12-02", category: "Dívida", title: "FMI: Crise no Sul Global", imageUrl: "https://imagenes.elpais.com/resizer/v2/EDW2YILV3XPDQV2OB7IAQOA2WU.jpg?auth=511244ba223dc62151d9b0ddffc9d0ae3493b85049e96394cada1e94adcafaa1&width=1960&height=1103&smart=true", summary: "O alerta do FMI sobre a dívida...", fullText: "O Fundo Monetário Internacional...", themes: "Economia", meta: "Fonte: IMF", region: "África", theme: "Economia e Comércio", tags: ["FMI", "Dívida", "Sul Global"], politicalView: { left: "Critica o FMI...", right: "Insiste na responsabilidade..." } },
+            
+            // --- 19/01/2026 ---
+            { id: 21, dateIso: "2026-01-19", category: "Ciência e Tecnologia", title: "JAPÃO TORNA-SE O QUINTO PAÍS A POUSAR NA LUA COM A MISSÃO SLIM", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ7SrVEtGGcjOwaLkjsv6DSxmhsIsBcSxxqtw&s", summary: "Sonda 'Moon Sniper' alcança a superfície lunar...", fullText: `<p>Contexto Factual...</p>`, themes: "Ciência e Tecnologia", meta: "Fonte: BBC News", region: "Ásia e Oceania", theme: "Segurança e Paz", tags: ["Japão", "Espaço", "Tecnologia"], politicalView: { left: "Enfatiza a importância...", right: "Destaca o orgulho..." } },
+            { id: 22, dateIso: "2026-01-19", category: "Segurança Internacional", title: "ISRAEL MANTÉM OFENSIVA INTENSA NO SUL DE GAZA...", imageUrl: "https://s2-oglobo.glbimg.com/BiPSi7FaRP2S6ERDYVpYl1R6skQ=/0x0:3945x2630/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/z/A/lN8OriT8GOzOEvyWtvMQ/104589081-editors-note-graphic-content-people-standing-on-a-rooftop-watch-as-a-ball-of-fire-and-sm.jpg", summary: "Combates persistem...", fullText: `<p>Contexto Factual...</p>`, themes: "Segurança e Paz", meta: "Fonte: Al Jazeera", region: "Oriente Médio", theme: "Segurança e Paz", tags: ["Israel", "Palestina", "Conflito"], politicalView: { left: "Condena a ofensiva...", right: "Defende o direito..." } },
+            { id: 23, dateIso: "2026-01-19", category: "Economia e Política Interna", title: "CONGRESSO DOS EUA APROVA PROJETO DE LEI...", imageUrl: "https://media.gazetadopovo.com.br/2023/12/14144939/eb6b8dfad49d7d74a0e34c619a1cb2a8ce66ee54w-660x372.jpg.webp", summary: "Medida estende financiamento...", fullText: `<p>Contexto Factual...</p>`, themes: "Economia e Comércio", meta: "Fonte: The Washington Post", region: "América do Norte", theme: "Economia e Comércio", tags: ["EUA", "Orçamento", "Shutdown"], politicalView: { left: "Critica a intransigência...", right: "Exige cortes profundos..." } },
+            { id: 24, dateIso: "2026-01-19", category: "Direitos Humanos", title: "ALEMANHA ENFRENTA PROTESTOS...", imageUrl: "https://climainfo.org.br/wp-content/uploads/2024/03/Tesla-protestos-Alemanha.webp", summary: "Milhares protestam...", fullText: `<p>Contexto Factual...</p>`, themes: "Direitos Humanos", meta: "Fonte: The Guardian", region: "Europa", theme: "Direitos Humanos", tags: ["Alemanha", "ExtremaDireita", "Migração"], politicalView: { left: "Vê o AfD como uma ameaça...", right: "Vê o crescimento..." } },
+            { id: 25, dateIso: "2026-01-19", category: "Meio Ambiente", title: "INCÊNDIOS FLORESTAIS NA COLÔMBIA...", imageUrl: "https://img.odcdn.com.br/wp-content/uploads/2023/11/Destaque-Incendios-California.jpg", summary: "El Niño agrava seca...", fullText: `<p>Contexto Factual...</p>`, themes: "Meio Ambiente", meta: "Fonte: El País", region: "América do Sul", theme: "Meio Ambiente", tags: ["Clima", "ElNiño", "Amazônia"], politicalView: { left: "Enfatiza a urgência...", right: "Pode focar na gestão..." } },
+            { id: 26, dateIso: "2026-01-19", category: "Economia e Comércio", title: "FÓRUM DE DAVOS ENCERRA...", imageUrl: "https://neofeed.com.br/wp-content/uploads/2023/01/davos-forum.jpg", summary: "Reunião anual termina...", fullText: `<p>Contexto Factual...</p>`, themes: "Economia e Comércio", meta: "Fonte: Reuters", region: "Europa", theme: "Economia e Comércio", tags: ["Davos", "EconomiaGlobal", "IA"], politicalView: { left: "Critica Davos...", right: "Vê Davos como importante..." } },
+            { id: 27, dateIso: "2026-01-19", category: "Política Externa Brasileira", title: "OPERAÇÃO DA POLÍCIA CIVIL...", imageUrl: "https://www.cnnbrasil.com.br/wp-content/uploads/sites/12/2024/01/operacao-rj.jpg", summary: "Ação em Rio Bonito...", fullText: `<p>Contexto Factual...</p>`, themes: "Segurança e Paz", meta: "Fonte: CNN Brasil", region: "América do Sul", theme: "Política Externa Brasileira", tags: ["Brasil", "Segurança", "CrimeOrganizado"], politicalView: { left: "Defende o uso de inteligência...", right: "Apoia o endurecimento..." } },
+            
+            // --- 20/01/2026 ---
+            { id: 28, dateIso: "2026-01-20", category: "Política Externa", title: "TRUMP AMEAÇA TARIFAS...", imageUrl: "https://ichef.bbci.co.uk/ace/ws/640/cpsprodpb/01a0/live/fa6b2410-f708-11f0-b385-5f48925de19a.jpg.webp", summary: "Presidente dos EUA intensifica retórica...", fullText: `<p>Contexto Factual...</p>`, themes: "Governança Global", meta: "Fonte: Havana Times", region: "América do Norte", theme: "Governança Global", tags: ["EUA", "Groenlândia", "Tarifas"], politicalView: { left: "Vê a ameaça como desrespeito...", right: "Apoia a postura assertiva..." } },
+            { id: 29, dateIso: "2026-01-20", category: "Economia e Comércio", title: "PARLAMENTO EUROPEU SINALIZA CONGELAMENTO...", imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRXY7MAHSCImW6fXklf-3FiEnBLUcL5GzmTZg&s", summary: "Em resposta à agressividade de Washington...", fullText: `<p>Contexto Factual...</p>`, themes: "Economia e Comércio", meta: "Fonte: Jornal da Cultura", region: "Europa", theme: "Economia e Comércio", tags: ["UE", "Comércio", "Diplomacia"], politicalView: { left: "Defende a autonomia europeia...", right: "Pode criticar o congelamento..." } },
+            { id: 30, dateIso: "2026-01-20", category: "Segurança e Paz", title: "ACIDENTE FERROVIÁRIO EM ADAMUZ...", imageUrl: "https://executivedigest.b-cdn.net/wp-content/uploads/2026/01/comboio-espanha-acidente.jpg", summary: "Colisão de trens no sul do país...", fullText: `<p>Contexto Factual...</p>`, themes: "Segurança e Paz", meta: "Fonte: El País", region: "Europa", theme: "Segurança e Paz", tags: ["Espanha", "Infraestrutura", "Crise"], politicalView: { left: "Foca na necessidade de investimento...", right: "Pode questionar a eficiência..." } },
+            { id: 31, dateIso: "2026-01-20", category: "Direitos Humanos", title: "FORÇAS ISRAELENSES INICIAM DEMOLIÇÃO...", imageUrl: "https://www.swissinfo.ch/content/wp-content/uploads/sites/13/2025/12/2025-12-31T183A173A28Z-90712141.jpg?ver=b8c649a1", summary: "Ação sem precedentes...", fullText: `<p>Contexto Factual...</p>`, themes: "Direitos Humanos", meta: "Fonte: Havana Times", region: "Oriente Médio", theme: "Direitos Humanos", tags: ["Israel", "Palestina", "ONU"], politicalView: { left: "Condena veementemente...", right: "Pode justificar a ação..." } },
+            { id: 32, dateIso: "2026-01-20", category: "Meio Ambiente", title: "CHILE DECLARA ESTADO DE CATÁSTROFE...", imageUrl: "https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2026/01/incendio-florestal-chile-catastrofe.jpg?w=419&h=283&crop=0", summary: "Fogo consome regiões...", fullText: `<p>Contexto Factual...</p>`, themes: "Meio Ambiente", meta: "Fonte: Havana Times", region: "América do Sul", theme: "Meio Ambiente", tags: ["Chile", "Clima", "Desastre"], politicalView: { left: "Enfatiza a ligação...", right: "Foca na eficiência..." } },
+            { id: 33, dateIso: "2026-01-20", category: "Energia", title: "EUA APREENDEM PETROLEIRO...", imageUrl: "https://admin.cnnbrasil.com.br/wp-content/uploads/sites/12/2026/01/Navio-petroleiro-Bella-1.jpg?w=1200&h=630&crop=1", summary: "Ação parte de esforço contínuo...", fullText: `<p>Contexto Factual...</p>`, themes: "Energia", meta: "Fonte: Estadão", region: "América do Sul", theme: "Energia", tags: ["Venezuela", "EUA", "Petróleo"], politicalView: { left: "Critica a apreensão...", right: "Apoia a medida..." } },
+            { id: 34, dateIso: "2026-01-20", category: "Governança Global", title: "TRUMP PROPÕE 'CONSELHO DE PAZ'...", imageUrl: "https://conteudo.imguol.com.br/c/noticias/d6/2026/01/22/donald-trump-apresenta-a-proposta-do-conselho-de-paz-1769097349389_v2_750x421.png", summary: "Palestinos rejeitam iniciativa...", fullText: `<p>Contexto Factual...</p>`, themes: "Governança Global", meta: "Fonte: Opera Mundi", region: "Oriente Médio", theme: "Governança Global", tags: ["ONU", "EUA", "Multilateralismo"], politicalView: { left: "Vê a proposta como tentativa...", right: "Pode apoiar a iniciativa..." } },
+            
+            // --- 21/01/2026 ---
+            { id: 35, dateIso: "2026-01-21", category: "Governança Global", title: "PRIMEIRO-MINISTRO DO CANADÁ EM DAVOS", imageUrl: "https://s2-g1.glbimg.com/4QbM0Vd2wv3rxug2hJ3hfmpzKT4=/0x0:5500x3667/984x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_59edd422c0c84a879bd37670ae4f538a/internal_photos/bs/2026/n/d/vBbxBKT6qpnUMIJ2qU7g/2026-01-20t154640z-1661423511-rc235jals2sl-rtrmadp-3-davos-meeting.jpg", summary: "Justin Trudeau participa de reuniões fechadas com governadores da indústria.", fullText: `<p>Contexto Factual...</p>`, themes: "Governança Global", meta: "Fonte: Gov Canada", region: "América do Norte", theme: "Governança Global", tags: ["Canadá", "Davos"], politicalView: { left: "Vê participação como essencial...", right: "Pode criticar o foco..." } },
+            { id: 36, dateIso: "2026-01-21", category: "Segurança e Paz", title: "MARROCOS DEBATE PARCERIA COM EUA", imageUrl: "https://docs.imperium.plus/files/media-GRGQG-GFRLXXQF-QWSP-GWLGFP-GFRLXGFMSP-MGXRQ-GFRLXGWRFSFP-X-GGXLSRXWFWM/w:MPLSWXX!h:X!q:LPRXFM/", summary: "Aziz Akhannouch recebe legisladores americanos.", fullText: `<p>Contexto Factual...</p>`, themes: "Segurança e Paz", meta: "Fonte: Business Tech Africa", region: "Oriente Médio", theme: "Segurança e Paz", tags: ["Marrocos", "EUA"], politicalView: { left: "Preocupações sobre direitos humanos...", right: "Apoia a parceria..." } },
+            { id: 37, dateIso: "2026-01-21", category: "Economia e Comércio", title: "EUA CRITICA UE POR ATRASO VERDE", imageUrl: "https://s2-g1.glbimg.com/xQpM3QID7JE7XJsSJuGvs1wDFz8=/0x0:1700x1065/1008x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_59edd422c0c84a879bd37670ae4f538a/internal_photos/bs/2018/n/g/K31RyxREA1Mn7eGLao0g/000-xx6bh.jpg", summary: "Howard Lutnick afirma que UE é 'subserviente' à China.", fullText: `<p>Contexto Factual...</p>`, themes: "Economia e Comércio", meta: "Fonte: Business Tech Africa", region: "América do Norte", theme: "Economia e Comércio", tags: ["Davos", "GuerraComercial"], politicalView: { left: "Critica o tom agressivo...", right: "Concorda com a crítica..." } },
+            { id: 38, dateIso: "2026-01-21", category: "Segurança e Paz", title: "AJUDA HUMANITÁRIA NO SUDÃO", imageUrl: "https://files.adventistas.org/v2.adra.org.br/2023/06/15141028/WhatsApp-Image-2023-06-15-at-14.09.47.jpeg", summary: "Navio turco-catari chega a Porto Sudão.", fullText: `<p>Contexto Factual...</p>`, themes: "Segurança e Paz", meta: "Fonte: Business Tech Africa", region: "África", theme: "Segurança e Paz", tags: ["Sudão", "Turquia"], politicalView: { left: "Vê ajuda como essencial...", right: "Analisa como estratégia..." } },
+
+            // --- 22/01/2026 (SUBSTITUÍDAS PELAS NOVAS) ---
+            { 
+                id: 39, 
+                dateIso: "2026-01-22", 
+                category: "Governança Global", 
+                title: "TRUMP LANÇA 'CONSELHO DA PAZ' EM DAVOS E DESAFIA O SISTEMA ONU", 
+                imageUrl: "https://static.poder360.com.br/2026/01/trump-conselho-paz-22jan2026-848x477.jpg", 
+                summary: "Presidente dos EUA apresenta nova estrutura multilateral paralela durante o Fórum Econômico Mundial.", 
+                fullText: `<p><strong>Contexto Factual:</strong> Durante seu discurso no Fórum Econômico Mundial em Davos, o presidente Donald Trump anunciou oficialmente a criação do "Conselho da Paz", uma nova organização internacional liderada pelos EUA.</p><p><strong>Atores Envolvidos:</strong> Donald Trump (EUA), Secretariado da ONU.</p><p><strong>Antecedentes:</strong> A administração Trump tem criticado sistematicamente a ONU, cortando financiamentos.</p><p><strong>Implicações Diplomáticas:</strong> A medida é vista como uma tentativa direta de esvaziar a legitimidade das Nações Unidas.</p>`, 
+                themes: "Governança Global", 
+                meta: "Fonte: The Guardian", 
+                region: "América do Norte", 
+                theme: "Governança Global", 
+                tags: ["Davos", "Trump", "ONU"], 
+                politicalView: { left: "Vê como ameaça ao multilateralismo...", right: "Apoia como reforma necessária..." } 
+            },
+            { 
+                id: 40, 
+                dateIso: "2026-01-22", 
+                category: "Segurança e Paz", 
+                title: "EUA E DINAMARCA FECHAM ACORDO-QUADRO SOBRE A GROENLÂNDIA", 
+                imageUrl: "https://api.metro1.com.br/noticias/176278,reuniao-entre-eua-e-dinamarca-sobre-groenlandia-termina-sem-acordo-3.jpg", 
+                summary: "Trump suspende ameaça de tarifas à Europa após garantir acesso militar 'pleno e permanente'.", 
+                fullText: `<p><strong>Contexto Factual:</strong> Após semanas de tensão, EUA e Dinamarca anunciaram um acordo-quadro sobre a Groenlândia.</p>`, 
+                themes: "Segurança e Paz", 
+                meta: "Fonte: Global News", 
+                region: "Europa", 
+                theme: "Segurança e Paz", 
+                tags: ["Groenlândia", "Dinamarca", "OTAN"], 
+                politicalView: { left: "Critica a militarização do Ártico...", right: "Vê como vitória estratégica..." } 
+            },
+            { 
+                id: 41, 
+                dateIso: "2026-01-22", 
+                category: "Segurança e Paz", 
+                title: "CRISE NA VENEZUELA: DELCY RODRÍGUEZ SINALIZA COOPERAÇÃO COM OS EUA", 
+                imageUrl: "https://veja.abril.com.br/wp-content/uploads/2026/01/AFP__20260108__922T8T6__v1__HighRes__ComboUsVenezuelaConflictTrumpRodriguez.jpg?quality=70&strip=info&resize=1080,565&crop=1", 
+                summary: "Em meio a relatos sobre a captura de Maduro, vice-presidente busca transição negociada.", 
+                fullText: `<p><strong>Contexto Factual:</strong> Relatórios indicam que Delcy Rodríguez está cooperando com os EUA após operações contra Maduro.</p>`, 
+                themes: "Segurança e Paz", 
+                meta: "Fonte: Al Jazeera", 
+                region: "América do Sul", 
+                theme: "Segurança e Paz", 
+                tags: ["Venezuela", "EUA", "Intervenção"], 
+                politicalView: { left: "Condena a intervenção externa...", right: "Apoia a mudança de regime..." } 
+            },
+            { 
+                id: 42, 
+                dateIso: "2026-01-22", 
+                category: "Meio Ambiente", 
+                title: "DESLIZAMENTO DE TERRA NA NOVA ZELÂNDIA DEIXA MORTOS", 
+                imageUrl: "https://sbt-news-assets-prod.s3.sa-east-1.amazonaws.com/Deslizamento_de_terra_deixa_mortos_na_Nova_Zelandia_1939c2a2f4.jpg", // Placeholder genérico
+                summary: "Tempestades severas provocam tragédia em área turística de Mount Maunganui.", 
+                fullText: `<p><strong>Contexto Factual:</strong> Um deslizamento de terra atingiu um acampamento na Ilha Norte da Nova Zelândia.</p>`, 
+                themes: "Meio Ambiente", 
+                meta: "Fonte: Sky News", 
+                region: "Ásia e Oceania", 
+                theme: "Meio Ambiente", 
+                tags: ["NovaZelândia", "Clima", "Desastre"], 
+                politicalView: { left: "Foca na mudança climática...", right: "Foca na resposta de emergência..." } 
+            },
+            { 
+                id: 43, 
+                dateIso: "2026-01-22", 
+                category: "Direitos Humanos", 
+                title: "JORDÂNIA UTILIZOU SOFTWARE ESPIÃO ISRAELENSE", 
+                imageUrl: "https://assets.brasildefato.com.br/2024/09/image_processing20210809-29650-1loe37r.jpeg", // Placeholder genérico
+                summary: "Relatório revela uso de ferramentas cibernéticas contra ativistas pró-Gaza.", 
+                fullText: `<p><strong>Contexto Factual:</strong> Relatório aponta que a Jordânia usou spyware israelense para vigiar ativistas.</p>`, 
+                themes: "Direitos Humanos", 
+                meta: "Fonte: The Guardian", 
+                region: "Oriente Médio", 
+                theme: "Direitos Humanos", 
+                tags: ["Jordânia", "Israel", "Cibersegurança"], 
+                politicalView: { left: "Condena a violação de privacidade...", right: "Justifica como segurança nacional..." } 
+            }
+        ];
+
+        // --- GLOBAL EDITORIAL OBJECT ---
+        let currentEditorial = null;
+
+        // --- ENRICHMENT LOGIC ---
+        newsData = newsData.map(item => ({
+            ...item,
+            examAnalysis: `
+                <p><strong>Frequência:</strong> Alta nos últimos 3 anos.</p>
+                <p><strong>Como cai:</strong> A banca costuma cobrar a relação entre ${item.category} e os princípios do Direito Internacional Público.</p>
+            `,
+            historicalContext: `<p>Este evento se insere em um contexto histórico mais amplo de disputas e cooperações regionais/globais.</p>`,
+            teacherAnalysis: `<p>Observe como este fato impacta a balança de poder e as instituições multilaterais envolvidas.</p>`,
+            keyPoints: `<div class="p-3 bg-white border border-slate-200 rounded shadow-sm"><strong>Ponto 1:</strong> Relevância geopolítica imediata.</div>`,
+            glossary: `<div><strong class="text-brand-gold">Termo:</strong> Definição relevante.</div>`
+        }));
+
+        let activeFilters = { region: [], theme: [], tags: [], date: null };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!window.googleTranslateElementInit) {
+                 window.googleTranslateElementInit = function() {
+                    new google.translate.TranslateElement({ pageLanguage: 'pt', includedLanguages: 'en,es,fr,pt', layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false }, 'google_translate_element_header');
+                 }
+            }
+            renderFilters();
+            
+            // Inicializa com a data mais recente
+            const latestDate = "2026-01-22"; 
+            toggleDateFilter(latestDate); 
+            
+            document.getElementById('currentDateDisplay').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+            
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                const filtered = newsData.filter(n => n.title.toLowerCase().includes(term) || n.summary.toLowerCase().includes(term));
+                renderFeed(filtered);
+            });
+        });
+
+        // --- LOGICA DE FILTROS ---
+        function renderFilters() {
+            // Regions
+            const rContainer = document.getElementById('regionFilters');
+            rContainer.innerHTML = REGIONS.map(r => `
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 p-1 rounded transition-colors">
+                    <input type="checkbox" value="${r}" onchange="toggleFilter('region', '${r}')" class="rounded border-slate-300 text-brand-gold focus:ring-brand-gold">
+                    <span class="text-sm text-slate-600">${r}</span>
+                </label>
+            `).join('');
+
+            // Themes
+            const tContainer = document.getElementById('themeFilters');
+            tContainer.innerHTML = THEMES.map(t => `
+                <label class="flex items-center gap-2 cursor-pointer hover:bg-slate-50 p-1 rounded transition-colors">
+                    <input type="checkbox" value="${t}" onchange="toggleFilter('theme', '${t}')" class="rounded border-slate-300 text-brand-gold focus:ring-brand-gold">
+                    <span class="text-sm text-slate-600">${t}</span>
+                </label>
+            `).join('');
+
+            // Tags (Dynamic top 15)
+            const allTags = newsData.flatMap(n => n.tags);
+            const uniqueTags = [...new Set(allTags)].slice(0, 15);
+            const tagContainer = document.getElementById('tagFilters');
+            tagContainer.innerHTML = uniqueTags.map(tag => `
+                <button onclick="toggleTag('${tag}', this)" class="px-2 py-1 text-xs border border-slate-200 rounded-full text-slate-500 hover:border-brand-gold hover:text-brand-gold transition-all">#${tag}</button>
+            `).join('');
+
+            const dContainer = document.getElementById('dateFilterSection');
+            const target = document.getElementById('mobileFiltersTarget');
+            if(target && dContainer) target.innerHTML = dContainer.outerHTML + '<hr class="my-4">' + rContainer.innerHTML + '<hr class="my-4">' + tContainer.innerHTML;
+        }
+
+        function toggleDateFilter(date) {
+            activeFilters.date = date; // date vem como YYYY-MM-DD
+            
+            // Atualiza visualmente o input
+            const input = document.getElementById('dateInputDesktop');
+            if (input) input.value = date;
+            
+            applyFilters();
+        }
+
+        function toggleFilter(type, value) {
+            const index = activeFilters[type].indexOf(value);
+            if (index > -1) activeFilters[type].splice(index, 1);
+            else activeFilters[type].push(value);
+            applyFilters();
+        }
+
+        function toggleTag(tag, btn) {
+            const index = activeFilters.tags.indexOf(tag);
+            if (index > -1) {
+                activeFilters.tags.splice(index, 1);
+                btn.classList.remove('bg-brand-gold', 'text-white', 'border-transparent');
+                btn.classList.add('text-slate-500', 'border-slate-200');
+            } else {
+                activeFilters.tags.push(tag);
+                btn.classList.add('bg-brand-gold', 'text-white', 'border-transparent');
+                btn.classList.remove('text-slate-500', 'border-slate-200');
+            }
+            applyFilters();
+        }
+
+        function applyFilters() {
+            let filtered = newsData;
+            // APLICA OS FILTROS DE FORMA CUMULATIVA (AND)
+            if (activeFilters.date) {
+                filtered = filtered.filter(n => n.dateIso === activeFilters.date);
+            }
+            if (activeFilters.region.length > 0) {
+                filtered = filtered.filter(n => activeFilters.region.includes(n.region));
+            }
+            if (activeFilters.theme.length > 0) {
+                filtered = filtered.filter(n => activeFilters.theme.includes(n.theme));
+            }
+            if (activeFilters.tags.length > 0) {
+                filtered = filtered.filter(n => n.tags.some(t => activeFilters.tags.includes(t)));
+            }
+            renderFeed(filtered);
+            updateEditorial(filtered);
+        }
+
+        function clearFilters() {
+            activeFilters = { region: [], theme: [], tags: [], date: null };
+            document.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+            document.querySelectorAll('.date-filter-input').forEach(el => el.value = '');
+            renderFeed(); // Show all when cleared
+            document.getElementById('editorialCard').classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('-translate-x-full');
+        }
+
+        function updateEditorial(filteredData) {
+            const editorialCard = document.getElementById('editorialCard');
+            // Só exibe se houver data selecionada e houver notícias
+            if (activeFilters.date && filteredData.length > 0) {
+                const [y, m, d] = activeFilters.date.split('-');
+                const dateStr = `${d}/${m}/${y}`;
+                document.getElementById('editorialDate').textContent = dateStr;
+                document.getElementById('editorialDateTitle').textContent = dateStr;
+                
+                // Construct Content
+                let editorialHtml = "";
+                filteredData.forEach(item => {
+                    editorialHtml += `<div class="mb-6"><h4 class="text-xl font-bold text-slate-800">${item.title}</h4><p>${item.summary}</p><p class="text-xs text-slate-400 mt-1 uppercase">Fonte: ${item.meta}</p></div>`;
+                });
+                
+                // Build the Editorial Object
+                currentEditorial = {
+                    title: `Panorama Global: ${dateStr}`,
+                    summary: `Análise integrada dos principais eventos de ${dateStr}.`,
+                    category: "Editorial", // Alterado aqui também para consistência
+                    dateIso: activeFilters.date,
+                    imageUrl: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1200&q=80",
+                    fullText: `
+                        <h3>Análise de Conjuntura</h3>
+                        <p class="lead">A data de <strong>${dateStr}</strong> destaca-se pela convergência de crises regionais e desafios à governança global.</p>
+                        <hr class="my-6 border-slate-200">
+                        ${editorialHtml}
+                        <hr class="my-6 border-slate-200">
+                        <h3>Conclusão do Analista</h3>
+                        <p>Os eventos reportados demonstram uma aceleração das tensões geopolíticas, exigindo atenção redobrada aos desdobramentos diplomáticos nos próximos dias.</p>
+                    `,
+                    examAnalysis: "<p><strong>Foco para Provas:</strong> Este compilado exige capacidade de síntese. Relacione os eventos econômicos com as crises de segurança para uma análise sistêmica.</p>",
+                    politicalView: {
+                        left: "Enfatiza o impacto social e humanitário das crises reportadas.",
+                        right: "Foca nas implicações de segurança e soberania nacional dos eventos."
+                    },
+                    keyPoints: filteredData.map(n => `<div class="p-2 border-b border-slate-100">${n.title}</div>`).join(''),
+                    glossary: "<div><strong>Conjuntura:</strong> O conjunto de acontecimentos em um dado momento.</div>",
+                    teacherAnalysis: "<p>Ao estudar este dia, busque os fios condutores que ligam as diferentes regiões (ex: como a economia afeta a segurança).</p>",
+                    tags: ["Editorial", "Panorama", "Síntese"]
+                };
+
+                editorialCard.classList.remove('hidden');
+            } else {
+                editorialCard.classList.add('hidden');
+            }
+        }
+
+        // --- FEED RENDER ---
+        function renderFeed(data = newsData) {
+            // SORTING LOGIC: Newest First
+            data.sort((a, b) => new Date(b.dateIso) - new Date(a.dateIso));
+
+            const grid = document.getElementById('feedGrid');
+            const empty = document.getElementById('emptyState');
+            const count = document.getElementById('newsCount');
+            
+            count.innerText = data.length;
+            grid.innerHTML = '';
+
+            if (data.length === 0) {
+                empty.classList.remove('hidden');
+                return;
+            } else {
+                empty.classList.add('hidden');
+            }
+
+            data.forEach((item, index) => {
+                if (index > 0 && index % 6 === 0) {
+                    const adCard = document.createElement('div');
+                    adCard.className = "col-span-1 md:col-span-2 xl:col-span-3 flex justify-center py-8";
+                    adCard.innerHTML = `<div class="ad-placeholder w-full max-w-4xl h-32 rounded-lg"></div>`;
+                    grid.appendChild(adCard);
+                }
+
+                // CORREÇÃO DATA NO CARD (String Splitting para evitar fuso)
+                const [y, m, d] = item.dateIso.split('-');
+                const displayDate = `${d}/${m}/${y}`;
+
+                const img = localStorage.getItem(`img-${item.id}`) || item.imageUrl;
+                const card = document.createElement('article');
+                card.className = "flex flex-col bg-white rounded-lg border border-slate-200 overflow-hidden hover:shadow-card-hover transition-all duration-300 group cursor-pointer h-full";
+                card.onclick = () => openNewsModal(item.id);
+                card.innerHTML = `
+                    <div class="relative h-48 overflow-hidden">
+                        <img src="${img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="${item.title}" onerror="this.src='https://placehold.co/600x400/eee/999?text=UbiNews'">
+                        <div class="absolute top-3 left-3"><span class="px-2 py-1 bg-brand-gold text-white text-[10px] font-bold uppercase tracking-widest shadow-sm rounded-sm">${item.category}</span></div>
+                    </div>
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="flex gap-2 mb-3 text-[10px] font-bold uppercase text-slate-400 tracking-wide">
+                            <span>${item.region}</span><span>•</span><span>${displayDate}</span>
+                        </div>
+                        <h3 class="font-sans font-bold text-xl text-slate-900 leading-tight mb-2 group-hover:text-brand-gold transition-colors">${item.title}</h3>
+                        <p class="text-sm text-slate-500 line-clamp-3 mb-2 font-sans leading-relaxed">${item.summary}</p>
+                        <div class="mb-4 text-[10px] text-brand-gold font-bold uppercase tracking-widest flex items-center gap-1"><i class="fa-solid fa-microphone"></i> ${item.meta}</div>
+                        <div class="mt-auto flex items-center justify-between border-t border-slate-100 pt-4">
+                            <div class="flex gap-1">${item.tags.slice(0, 2).map(t => `<span class="text-[10px] bg-slate-100 px-2 py-1 rounded text-slate-600">#${t}</span>`).join('')}</div>
+                            <i class="fas fa-arrow-right text-slate-300 group-hover:text-brand-gold transition-colors transform group-hover:translate-x-1"></i>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // --- LÓGICA DE PAYWALL ---
+        function checkPaywall() {
+            // Obter a data de hoje para controle diário
+            const today = new Date().toISOString().split('T')[0];
+            const accessData = JSON.parse(localStorage.getItem('ubiAccess')) || { date: today, count: 0 };
+
+            // Se for um novo dia, reseta o contador
+            if (accessData.date !== today) {
+                accessData.date = today;
+                accessData.count = 0;
+            }
+
+            // Se já acessou 1 conteúdo, bloqueia
+            if (accessData.count >= 1) {
+                document.getElementById('paywall-overlay').style.display = 'flex';
+                document.getElementById('modalContentContainer').classList.add('locked-content');
+                return false;
+            }
+
+            // Incrementa o acesso e salva
+            accessData.count += 1;
+            localStorage.setItem('ubiAccess', JSON.stringify(accessData));
+            
+            // Garante que esteja desbloqueado
+            document.getElementById('paywall-overlay').style.display = 'none';
+            document.getElementById('modalContentContainer').classList.remove('locked-content');
+            return true;
+        }
+
+        function populateModalData(item) {
+            const [y, m, d] = item.dateIso.split('-');
+            const displayDate = `${d}/${m}/${y}`;
+
+            document.getElementById('modalHeroImg').src = item.imageUrl;
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalSubtitle').textContent = item.summary;
+            document.getElementById('modalCategory').textContent = item.category;
+            document.getElementById('modalDate').textContent = displayDate;
+            document.getElementById('modalSummary').innerHTML = `<p>${item.summary}</p>`;
+            document.getElementById('modalFullText').innerHTML = item.fullText;
+            document.getElementById('modalExamAnalysis').innerHTML = item.examAnalysis;
+            document.getElementById('modalTeacherAnalysis').innerHTML = item.teacherAnalysis;
+            document.getElementById('modalHistoricalText').innerHTML = item.historicalContext || "";
+            document.getElementById('modalKeyPoints').innerHTML = item.keyPoints;
+            document.getElementById('modalGlossary').innerHTML = item.glossary;
+            
+            const spectrumContainer = document.getElementById('modalSpectrum');
+            if (item.politicalView) {
+                spectrumContainer.innerHTML = `
+                    <div class="p-3 bg-red-50 rounded-lg border border-red-100 hover:shadow-sm mb-2"><strong class="text-xs uppercase text-red-700">Visão Progressista</strong><p class="text-xs text-slate-700">${item.politicalView.left}</p></div>
+                    <div class="p-3 bg-blue-50 rounded-lg border border-blue-100 hover:shadow-sm"><strong class="text-xs uppercase text-blue-700">Visão Conservadora</strong><p class="text-xs text-slate-700">${item.politicalView.right}</p></div>`;
+            } else {
+                spectrumContainer.innerHTML = '';
+            }
+            
+            document.getElementById('modalPeople').innerHTML = ['Líderes Globais', 'Diplomatas'].map(p => `<span class="px-3 py-1 border border-slate-300 rounded-full text-xs">${p}</span>`).join('');
+            document.getElementById('modalDisciplines').innerHTML = ['Geopolítica', 'História'].map(d => `<span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">${d}</span>`).join('');
+
+            switchTab('tab-resumo');
+        }
+
+        function openNewsModal(id) {
+            const item = newsData.find(n => n.id === id);
+            if(!item) return;
+
+            // Preenche dados primeiro (para aparecer no fundo do blur)
+            populateModalData(item);
+            
+            // Verifica Paywall antes de exibir
+            checkPaywall();
+
+            document.getElementById('newsModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function openEditorialModal() {
+            if (!currentEditorial) return;
+            
+            // Preenche dados primeiro
+            populateModalData(currentEditorial);
+            
+            // Verifica Paywall
+            checkPaywall();
+
+            document.getElementById('newsModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeNewsModal() {
+            document.getElementById('newsModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('active', 'border-brand-gold', 'text-brand-gold');
+                el.classList.add('border-transparent', 'text-slate-500');
+            });
+            document.getElementById(tabId).classList.add('active');
+            const btn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+            if(btn) {
+                btn.classList.add('active', 'border-brand-gold', 'text-brand-gold');
+                btn.classList.remove('border-transparent', 'text-slate-500');
+            }
+        }
+
+        function translateContent(lang) {
+            const select = document.querySelector(".goog-te-combo");
+            if (select) { select.value = lang; select.dispatchEvent(new Event("change")); }
+        }
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
